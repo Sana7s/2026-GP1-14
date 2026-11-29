@@ -16,8 +16,7 @@ import { Link } from "react-router-dom";
 import { prefersReducedMotion } from "../components/animations.jsx";
 import { Chevron } from "../components/Chevron.jsx";
 import TbsaCalculator from "../components/TbsaCalculator.jsx";
-import VoiceFill from "../components/VoiceFill.jsx";
-
+// import VoiceFill from "../components/VoiceFill.jsx";
 const EMERGENCY_QUESTIONS = [
   {
     key: "breathing",
@@ -130,7 +129,7 @@ function PatientEntry() {
   const [saveProblem, setSaveProblem] = useNotificationState(""); // message if saving failed
   const [tbsa, setTbsa] = useState(null); // latest result from the body map
   const [mapKey, setMapKey] = useState(0); // change it to clear the body map
-  const [voiceLang, setVoiceLang] = useState("en-US"); // language of voice answers
+  //const [voiceLang, setVoiceLang] = useState("en-US"); // language of voice answers
   const fileInputRef = useRef(null);
 
   const child = isChild(form.age);
@@ -184,10 +183,10 @@ function PatientEntry() {
     });
     clearMissing("conditions");
   };
-const voiceConditions = (list) => {
-  setForm((old) => ({ ...old, conditions: list }));
-  clearMissing("conditions");
-};
+//const voiceConditions = (list) => {
+ // setForm((old) => ({ ...old, conditions: list }));
+ // clearMissing("conditions");
+//};
   const choosePhoto = (file) => {
     if (!file) return;
     if (!PHOTO_TYPES.includes(file.type)) {
@@ -413,7 +412,7 @@ const voiceConditions = (list) => {
                   Back
                 </button>
               </div>
-              <VoiceFill
+            {/* <VoiceFill
   lang={voiceLang}
   onLangChange={setVoiceLang}
   onFocus={goToQuestion}
@@ -425,7 +424,7 @@ const voiceConditions = (list) => {
     { key: "notHealed", label: "Has the burn lasted over 2 weeks without healing?", kind: "single", options: ["Yes", "No"], onResult: (v) => answer("notHealed", v) },
     { key: "childUnwell", label: "Does the child seem unwell or feverish?", kind: "single", options: ["Yes", "No", "Not sure"], ask: (a) => isChild(a.age ?? form.age), onResult: (v) => answer("childUnwell", v) },
   ]}
-/>
+/>*/}
               <div className="field-grid">
                 <div id="field-age" className={`field${isMissing("age") ? " is-missing" : ""}`}>
                   <span className="field-label">How old is the patient? <span className="required-mark">*</span></span>

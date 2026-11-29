@@ -23,7 +23,7 @@ import { useNavigate } from "react-router-dom";
 import { prefersReducedMotion } from "../../components/animations.jsx";
 import ClinicalFields from "../../components/ClinicalFields.jsx";
 import TbsaCalculator from "../../components/TbsaCalculator.jsx";
-import VoiceFill from "../../components/VoiceFill.jsx";
+//import VoiceFill from "../../components/VoiceFill.jsx";
 import {
   AGE_GROUPS,
   AGE_IN_YEARS,
@@ -53,7 +53,7 @@ function StaffAssessmentPage() {
   const [saving, setSaving] = useState(false);
   const [saveProblem, setSaveProblem] = useNotificationState("");
   const fileInputRef = useRef(null);
-  const [voiceLang, setVoiceLang] = useState("en-US"); // language of voice answers
+  //const [voiceLang, setVoiceLang] = useState("en-US"); // language of voice answers
   const child = isChild(form.age);
 
   // Free the memory used by an old photo preview.
@@ -91,10 +91,10 @@ function StaffAssessmentPage() {
     });
     clear("conditions");
   };
-  const voiceConditions = (list) => {
-    setForm((old) => ({ ...old, conditions: list }));
-    clear("conditions");
-  };
+  //const voiceConditions = (list) => {
+   // setForm((old) => ({ ...old, conditions: list }));
+   // clear("conditions");
+ // };
   // Scrolls to a question while it is being asked by voice.
   const focusQuestion = (key) => {
     const box = document.getElementById(`field-${key}`);
@@ -256,7 +256,7 @@ function StaffAssessmentPage() {
             <StepHead number={3} title="About the burn" />
 
             {/* One button that asks the questions below by voice. */}
-            <VoiceFill
+            {/* <VoiceFill
               lang={voiceLang}
               onLangChange={setVoiceLang}
               onFocus={focusQuestion}
@@ -269,7 +269,7 @@ function StaffAssessmentPage() {
                 { key: "childUnwell", label: "Does the child seem unwell or feverish?", kind: "single", options: ["Yes", "No", "Not sure"], ask: (a) => isChild(a.age ?? form.age), onResult: (v) => answer("childUnwell", v) },
               ]}
             />
-
+//*/}
             <div className="field-grid">
               <Question id="age" label="Patient's age" missing={missingClass("age")} error={error("age")}>
                 <Choices options={AGE_GROUPS} value={form.age} onChoose={(value) => answer("age", value)} />
