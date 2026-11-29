@@ -50,6 +50,7 @@ function PatientHomePage() {
 
   // Recovery notes: the newest saved note, and the "Add today's note" box.
   const [latestNote, setLatestNote] = useState(null); // { date, notes } or null
+  const [photos, setPhotos] = useState({ first: null, latest: null }); // entries with a photo
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [savingNote, setSavingNote] = useState(false);
@@ -67,8 +68,13 @@ function PatientHomePage() {
     // The newest recovery entry that has a note (the list is newest first).
     api("/api/recovery")
       .then((entries) => {
-        const withNote = Array.isArray(entries) ? entries.find((entry) => entry.notes?.trim()) : null;
-        if (isCurrent) setLatestNote(withNote ?? null);
+        const list = Array.isArray(entries) ? entries : [];
+        const withNote = list.find((entry) => entry.notes?.trim());
+        const withPhoto = list.filter((entry) => entry.imageName);
+        if (isCurrent) {
+          setLatestNote(withNote ?? null);
+          setPhotos({ first: withPhoto[withPhoto.length - 1] ?? null, latest: withPhoto[0] ?? null });
+        }
       })
       .catch(() => {}); // no note shown; the rest of the page still works
     return () => {
@@ -199,8 +205,8 @@ function PatientHomePage() {
           </p>
 
           <div className="recovery-photos">
-            <RecoveryPhoto label="First photo" />
-            <RecoveryPhoto label="Latest photo" />
+            <RecoveryPhoto label="First photo" entry={photos.first} />
+            <RecoveryPhoto label="Latest photo" entry={photos.latest} />
             <button
               type="button"
               className="button button-secondary"
@@ -287,7 +293,9 @@ function PatientHomePage() {
 
 // One photo box. Shows the photo, or a placeholder with a caption
 // (e.g. the entry date), or "not added yet".
-function RecoveryPhoto({ label, src, caption }) {
+function RecoveryPhoto({ label, entry, caption }) {
+  // The photo comes from Flask (only the patient who owns it can open it).
+  const src = entry ? `/api/recovery/${encodeURIComponent(entry.id)}/photo` : "";
   return (
     <figure className={`recovery-photo${src ? " has-photo" : ""}`}>
       {src ? (
@@ -297,7 +305,7 @@ function RecoveryPhoto({ label, src, caption }) {
           <CameraIcon />
         </span>
       )}
-      <figcaption>{src ? label : caption || `${label} — not added yet`}</figcaption>
+      <figcaption>{src ? `${label} · ${niceDate(entry.date)}` : caption || `${label} — not added yet`}</figcaption>
     </figure>
   );
 }

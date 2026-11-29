@@ -52,7 +52,7 @@ function PatientHistory() {
           <div>
             <p className="guest-step-label">Patient Portal</p>
             <h1>Assessment History</h1>
-            <p className="guest-subtitle">Review saved reports, triage outcomes, and clinical recommendations.</p>
+            <p className="guest-subtitle">Review your saved reports, their results and the advice for each burn.</p>
           </div>
           <Link className="button button-primary" to="/patient/assessment">
             ＋ New Assessment

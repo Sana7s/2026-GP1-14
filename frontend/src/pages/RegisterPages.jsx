@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { prefersReducedMotion } from "../components/animations.jsx";
 import { Chevron } from "../components/Chevron.jsx";
 import { api } from "../api.js";
+import { shortName } from "../staffData.js";
 
 /* =====================================================================
    8. REGISTER PAGES ("Create your account")
@@ -477,7 +478,8 @@ function RegisterPage({ role }) {
               <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <h1>Welcome to BurnCare, {account.fullName.trim().split(/\s+/)[0]}.</h1>
+          {/* "Dr. Saad Al-Ghamdi" → "Welcome to BurnCare, Dr. Saad." (never "Dr..") */}
+          <h1>Welcome to BurnCare, {shortName(account.fullName).replace(/\.+$/, "")}.</h1>
           {/* Patients can use BurnCare straight away (they are logged in). */}
           {isPatient ? (
             <p className="register-done-text">
@@ -1046,4 +1048,4 @@ function RoleIcon({ name }) {
   );
 }
 
-export { RegisterChoicePage, RegisterPage };
+export { RegisterChoicePage, RegisterPage };

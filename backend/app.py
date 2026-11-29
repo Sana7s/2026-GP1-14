@@ -176,6 +176,27 @@ def create_app():
             "created_at": r["created_at"].isoformat() if r["created_at"] else None,
         } for r in records])
 
+    # The follow-up photo of one recovery entry, e.g. /api/recovery/REC-7K4QX/photo.
+    # Only the patient who owns the entry can open it.
+    @app.get("/api/recovery/<entry_code>/photo")
+    def recovery_photo(entry_code):
+        import os
+        from flask import send_from_directory
+        from auth import current_user
+        user = current_user()
+        if not user or user.get("role") != "patient":
+            return jsonify({"error": "Patient login required."}), 401
+        row = db.query_one("""
+            SELECT r.photo_path FROM recovery_entries r
+            JOIN assessments a ON a.assessment_id = r.assessment_id
+            WHERE r.entry_code = %s AND (a.patient_id = %s OR a.created_by = %s)
+        """, (entry_code, user["account_id"], user["account_id"]))
+        if not row or not row["photo_path"]:
+            return jsonify({"error": "Photo not found."}), 404
+        response = send_from_directory(app.config["UPLOAD_FOLDER"], os.path.basename(row["photo_path"]))
+        response.headers["Cache-Control"] = "private, no-store"  # medical photo: never kept by shared caches
+        return response
+
     # A quick check that the server and the database are working.
     @app.get("/api/health")
     def health():

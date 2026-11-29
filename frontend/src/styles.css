@@ -5551,6 +5551,19 @@ input[type="password"]::-ms-clear {
   min-height: 42px;
 }
 
+/* Follow-up photo in the recovery timeline (TrackRecovery.jsx). */
+.recovery-thumb {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 4 / 3;
+  margin: 10px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--button-radius);
+  background: var(--blush-soft);
+  object-fit: cover;
+}
+
 /* The newest recovery note (under the photos). */
 .recovery-note {
   margin-top: 14px;
@@ -7676,6 +7689,73 @@ button.account-menu-item {
   color: var(--ink-soft);
   font-size: var(--text-small);
   line-height: 1.5;
+}
+
+/* ---------- US-10: fix the request the admin sent back (StaffProfilePage) ---------- */
+.staff-fix {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--pink);
+}
+
+.staff-fix h2 {
+  margin: 0;
+  font-size: var(--text-card);
+}
+
+.staff-fix .patient-note {
+  margin: 0;
+}
+
+/* The admin's note, like a quote. */
+.staff-admin-note {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--coral);
+  border-radius: var(--button-radius);
+  background: var(--blush-soft);
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.staff-admin-note span {
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.staff-fix-form {
+  display: grid;
+  gap: 16px;
+}
+
+.staff-fix-form .field {
+  margin: 0;
+}
+
+/* A field the admin asked to change. */
+.staff-fix-form .field.is-requested .text-input input,
+.staff-fix-form .field.is-requested .staff-select {
+  border-color: var(--coral);
+}
+
+.staff-asked-tag {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--rose);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.staff-fix-form .staff-form-actions {
+  margin-top: 0;
 }
 
 /* ---------- Phones ---------- */

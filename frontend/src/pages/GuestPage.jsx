@@ -26,14 +26,15 @@ import { useNotificationState } from "../components/PopupNotifications.jsx";
    ===================================================================== */
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { prefersReducedMotion } from "../components/animations.jsx";
 import { Chevron } from "../components/Chevron.jsx";
+import CallPopup from "../components/CallPopup.jsx";
 import BodyMap from "../components/BodyMap.jsx";
 import TbsaCalculator from "../components/TbsaCalculator.jsx";
 import { chooseChart, formatPercent, isChildChart } from "../tbsa/tbsaCharts.js";
 import { api } from "../api.js";
+import { aiDepthText } from "../assessmentOptions.js";
 
 /* ---------------------------------------------------------------------
    QUESTIONS AND ANSWER CHOICES
@@ -155,9 +156,9 @@ const DECISIONS = {
     text: "This burn only needs first aid at home. Watch for the warning signs below.",
   },
   pending: {
-    title: "Waiting for photo and body-map analysis",
+    title: "Result pending",
     text:
-      "None of your answers require a burn unit. The final result (No treatment needed, Treat locally or Treat at a burn unit) will appear here once the AI photo check and body map are connected.",
+      "None of your answers require a burn unit, and the burn is below the size limit. The final result (No treatment needed, Treat locally or Treat at a burn unit) also needs the AI burn depth estimate from the photo, which is added in a later release.",
   },
 };
 
@@ -339,6 +340,7 @@ function GuestPage() {
         assessedBy: saved.assessedBy, // the account's name, or "Guest"
         result: saved.result,
         tbsa: saved.tbsa, // burn size worked out by the server
+        depth: saved.depth, // AI burn depth (null until the AI is connected)
         bodyMap: tbsa, // the marked areas, to list them on the report
       });
       goToScreen("report", "slide-forward");
@@ -808,14 +810,12 @@ function Report({ report }) {
           */}
         </div>
 
-        {/* LATER RELEASE: the AI burn depth estimate.
         <dl className="report-rows">
           <div>
             <dt>AI burn depth estimate</dt>
-            <dd>{report.aiDepth}</dd>
+            <dd>{aiDepthText(report.depth)}</dd>
           </div>
         </dl>
-        */}
       </ReportSection>
 
       {/* ----- Disclaimer ----- */}
@@ -892,54 +892,6 @@ function ReportActions({ onStartOver }) {
 
       <p className="report-actions-note">This report is not saved when you leave this page.</p>
     </div>
-  );
-}
-
-/* =====================================================================
-   THE "CALL 997" POP-UP
-   An urgent message only — it does not place a call.
-   ===================================================================== */
-function CallPopup({ onClose }) {
-  const closeRef = useRef(null);
-
-  // Put keyboard focus on the pop-up, and close it with the Esc key.
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  // createPortal places the pop-up directly inside <body>, so it covers the
-  // whole screen (including the top bar) instead of only the page area.
-  return createPortal(
-    <div className="call-overlay" onClick={onClose}>
-      <div
-        className="call-dialog"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="call-title"
-        aria-describedby="call-text"
-        onClick={(e) => e.stopPropagation()} // clicks inside don't close it
-      >
-        {/* Round coral "!" warning icon */}
-        <span className="call-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28">
-            <path d="M12 6v8M12 18v.01" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </span>
-        <h2 id="call-title">Urgent: call 997 now</h2>
-        <p id="call-text">
-          Your answer suggests a possible emergency. Please call the Saudi Red Crescent on <strong>997</strong> right
-          away. You can keep filling in the assessment while you wait for help.
-        </p>
-        {/* Closes the message and returns to the questions. */}
-        <button ref={closeRef} type="button" className="button button-primary call-button" onClick={onClose}>
-          I understand, continue
-        </button>
-      </div>
-    </div>,
-    document.body
   );
 }
 

@@ -304,9 +304,16 @@ function TrackRecovery() {
                       </span>
                     )}
                   </div>
-                  <p style={{ margin: "6px 0", color: "var(--muted)", fontSize: "var(--text-small)" }}>
-                    {item.imageName ? `Photo: ${item.imageName}` : "Note only"}
-                  </p>
+                  {item.imageName ? (
+                    <img
+                      className="recovery-thumb"
+                      src={`/api/recovery/${encodeURIComponent(item.id)}/photo`}
+                      alt={`Follow-up photo from ${item.date}`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <p style={{ margin: "6px 0", color: "var(--muted)", fontSize: "var(--text-small)" }}>Note only</p>
+                  )}
                   <p style={{ margin: "8px 0 0", fontSize: "var(--text-body)" }}>
                     {item.notes || "No notes logged for this entry."}
                   </p>

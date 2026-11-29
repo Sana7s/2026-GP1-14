@@ -15,8 +15,10 @@ import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { prefersReducedMotion } from "../components/animations.jsx";
 import { Chevron } from "../components/Chevron.jsx";
+import CallPopup from "../components/CallPopup.jsx";
 import TbsaCalculator from "../components/TbsaCalculator.jsx";
 import VoiceFill from "../components/VoiceFill.jsx";
+import { aiDepthText } from "../assessmentOptions.js";
 
 const EMERGENCY_QUESTIONS = [
   {
@@ -35,6 +37,9 @@ const EMERGENCY_QUESTIONS = [
     options: ["Yes", "No"],
   },
 ];
+
+// Answers that count as an emergency ("Not sure" is treated as risky).
+const EMERGENCY_ANSWERS = ["Yes", "Not sure"];
 
 const ADULT = "16 years or older";
 const AGE_GROUPS = [
@@ -110,7 +115,7 @@ const DECISIONS = {
   // burn size (body map) and the photo check, which aren't connected yet.
   pending: {
     title: "Result pending",
-    text: "Your answers show no urgent warning sign. The final result needs the burn size and photo check. If the burn gets worse or you are worried, see a doctor.",
+    text: "Your answers show no urgent warning sign. The final result also needs the AI burn depth estimate from the photo, which is added in a later release. If the burn gets worse or you are worried, see a doctor.",
   },
 };
 
@@ -124,6 +129,7 @@ function PatientEntry() {
   const [photoProblem, setPhotoProblem] = useNotificationState("");
   const [missing, setMissing] = useState([]);
   const [showAlert, setShowAlert] = useState(false);
+  const [showCall, setShowCall] = useState(false); // "Call 997" pop-up
   const [report, setReport] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false); // waiting for Flask?
@@ -164,9 +170,11 @@ function PatientEntry() {
 
   const clearMissing = (key) => setMissing((old) => old.filter((item) => item !== key));
 
+  // Save one emergency answer. A risky answer opens the "Call 997" pop-up.
   const answerEmergency = (key, value) => {
     setEmergency((old) => ({ ...old, [key]: value }));
     clearMissing(key);
+    if (EMERGENCY_ANSWERS.includes(value)) setShowCall(true);
   };
 
   const answer = (key, value) => {
@@ -309,6 +317,13 @@ const voiceConditions = (list) => {
               )}
             </section>
 
+            <dl className="report-rows">
+              <div>
+                <dt>AI burn depth estimate</dt>
+                <dd>{aiDepthText(report.depth)}</dd>
+              </div>
+            </dl>
+
             <div className="report-actions" style={{ marginTop: "32px" }}>
               <Link className="button button-primary" to="/patient/reports">
                 View in Assessment History
@@ -337,6 +352,9 @@ const voiceConditions = (list) => {
 
   return (
     <section className="guest-page">
+      {/* ===== Pop-up: "Call 997 now" ===== */}
+      {showCall && <CallPopup onClose={() => setShowCall(false)} />}
+
       {showAlert && current && (
         <div className="missing-alert" role="alert" key={current.key}>
           <span className="missing-alert-icon" aria-hidden="true">!</span>
@@ -361,9 +379,17 @@ const voiceConditions = (list) => {
               {screen === "emergency" ? "Part 1 of 2 · Emergency check" : "Part 2 of 2 · Burn details"}
             </p>
           </div>
-          <aside className="emergency-note">
-            <span className="emergency-icon">!</span>
-            <p><strong>In an emergency</strong> Call 997 immediately if the patient shows critical distress.</p>
+          <aside className="emergency-note" aria-label="Emergency information">
+            <span className="emergency-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M12 3l9.5 17h-19L12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M12 10v4.5M12 17.5v.01" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </span>
+            <p>
+              <strong>In an emergency</strong>
+              If the person gets worse at any time, call <span className="emergency-number">997</span> right away.
+            </p>
           </aside>
         </header>
 

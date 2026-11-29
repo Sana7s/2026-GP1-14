@@ -113,6 +113,8 @@ def public_user(user):
         data["adminLevel"] = user["admin_level"] or "admin"
     if user["role"] == "staff":
         data["staffRole"] = v.STAFF_ROLE_LABELS.get(user["staff_role"])
+        data["staffRoleOther"] = user["staff_role_other"]  # the typed role when "Other"
+        data["scfhsNumber"] = user["scfhs_number"]
         data["staffStatus"] = user["staff_status"]
         data["canGiveConsultations"] = (
             user["staff_role"] == "burn_specialist" and user["staff_status"] == "approved"
@@ -599,4 +601,4 @@ def change_password(user):
         )
     except Exception:  # noqa: BLE001 — the change itself already worked
         pass
-    return jsonify({"ok": True})
+    return jsonify({"ok": True})
