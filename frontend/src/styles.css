@@ -5551,6 +5551,86 @@ input[type="password"]::-ms-clear {
   min-height: 42px;
 }
 
+/* The newest recovery note (under the photos). */
+.recovery-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--pink);
+  border-radius: var(--button-radius);
+  background: var(--blush-soft);
+}
+
+.recovery-note-label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+/* Long notes are cut after 3 lines; the full note is on the Recovery page. */
+.recovery-note-text {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Add today's note" box. */
+.recovery-note-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.recovery-note-form textarea {
+  width: 100%;
+  min-height: 88px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--button-radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.recovery-note-form textarea:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--blush);
+}
+
+.recovery-note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.recovery-note-actions .text-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+
+.recovery-note-count {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
 /* Warning note: a little coral line on the left. */
 .patient-warning {
   padding-left: 10px;
@@ -5962,12 +6042,6 @@ button.account-menu-item {
 }
 .patient-card.is-upcoming button:disabled,
 .patient-card.is-upcoming input:disabled {
-  cursor: not-allowed;
-}
-
-/* A single button whose feature comes in Sprint 2 (e.g. "Add today's note") */
-.is-upcoming-button:disabled {
-  opacity: 0.55;
   cursor: not-allowed;
 }
 

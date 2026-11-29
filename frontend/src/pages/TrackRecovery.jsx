@@ -89,8 +89,9 @@ function TrackRecovery() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!photo) {
-      setProblem("Please choose a follow-up photo.");
+    // An entry needs a photo, a note, or both.
+    if (!photo && !notes.trim()) {
+      setProblem("Please add a follow-up photo or a note.");
       return;
     }
 
@@ -99,7 +100,7 @@ function TrackRecovery() {
       const formData = new FormData();
       formData.append("date", date);
       formData.append("reportCode", selectedReport);
-      formData.append("photo", photo);
+      if (photo) formData.append("photo", photo);
       formData.append("notes", notes.trim());
       formData.append("hasFever", hasFever);
       formData.append("increasingRedness", increasingRedness);
@@ -192,7 +193,7 @@ function TrackRecovery() {
               </div>
 
               <div className="field" style={{ gridColumn: "1 / -1" }}>
-                <span className="field-label">Follow-up Photo <span className="required-mark">*</span></span>
+                <span className="field-label">Follow-up Photo</span>
                 {photoUrl ? (
                   <div className="photo-preview">
                     <img src={photoUrl} alt="Progress Preview" />
@@ -304,7 +305,7 @@ function TrackRecovery() {
                     )}
                   </div>
                   <p style={{ margin: "6px 0", color: "var(--muted)", fontSize: "var(--text-small)" }}>
-                    Photo: {item.imageName || "Follow-up Image"}
+                    {item.imageName ? `Photo: ${item.imageName}` : "Note only"}
                   </p>
                   <p style={{ margin: "8px 0 0", fontSize: "var(--text-body)" }}>
                     {item.notes || "No notes logged for this entry."}

@@ -32,7 +32,7 @@ in the terminal where "python app.py" is running, so you can still test.
 import os
 import smtplib
 from email.message import EmailMessage
-from email.utils import make_msgid
+from email.utils import formatdate 
 from html import escape
 
 from flask import current_app
@@ -63,7 +63,7 @@ def send_email(to_address, subject, text, html=None):
     message["To"] = to_address
     message["Subject"] = subject
     # Gmail and Outlook show "noreply" emails better with these headers:
-    message["Message-ID"] = make_msgid(domain="burncare")
+    message["Date"] = formatdate(localtime=True) 
     message["Auto-Submitted"] = "auto-generated"  # an automatic email, not a person
     message.set_content(text)
     if html:
