@@ -31,10 +31,11 @@ MAX_HISTORY = 20           # how many earlier messages the AI sees
 RATE_LIMIT = 20           # messages allowed per visitor ...
 RATE_WINDOW = 600         # ... in this many seconds
 
-# The rules the AI must follow live in system_prompt.txt (next to this file).
+# The rules the AI must follow live in System_prompt.txt (next to this file).
+# Keep the capital S: Linux and Mac treat "system_prompt.txt" as a different file.
 # Ask the supervising doctor to read that file before the demo: it decides
 # what the chatbot may and may not say.
-with open(os.path.join(os.path.dirname(__file__), "system_prompt.txt"), encoding="utf-8") as f:
+with open(os.path.join(os.path.dirname(__file__), "System_prompt.txt"), encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read().strip()
 
 # Remembers recent requests per visitor so nobody can use up the AI credit.

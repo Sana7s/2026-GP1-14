@@ -80,7 +80,9 @@ function WaitingWelcome({ account }) {
           <h1 id="hero-title">Your account is almost ready</h1>
           <p className="patient-hero-text">
             The BurnCare team checks your SCFHS registration before you can assess burns or open patient reports.
-            You don&apos;t need to do anything else for now.
+            {account.staffStatus === "changes_requested"
+              ? " An admin asked you to fix your details first (see below)."
+              : " You don’t need to do anything else for now."}
           </p>
           <div className="patient-hero-actions">
             <span className={`staff-approval ${status.tone}`}>{status.label}</span>
@@ -94,6 +96,9 @@ function WaitingWelcome({ account }) {
         <section className="patient-card staff-waiting" role="status">
           <h2>A BurnCare admin asked for changes</h2>
           <p>{account.adminNote || "Please check your registration details with the BurnCare admins."}</p>
+          <Link to="/staff/profile" className="button button-primary">
+            Fix my request
+          </Link>
         </section>
       )}
     </>
@@ -217,4 +222,4 @@ function Stat({ number, label, note, highlight }) {
   );
 }
 
-export default StaffHomePage;
+export default StaffHomePage;

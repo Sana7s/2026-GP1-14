@@ -10,8 +10,10 @@
    Where the information comes from:
      - name           → the signed-in account (from PatientTopBar)
      - My reports     → Flask, GET /api/assessments/mine (database)
-     - Recovery tracking → opens the Recovery page (TrackRecovery.jsx).
-       Recovery NOTES come in Sprint 2 ("Add today's note" is switched off).
+     - Recovery tracking → the latest recovery note (GET /api/recovery) and
+       "Add today's note": a short note saved from this card
+       (POST /api/recovery), linked to the newest report. The full form
+       with photo and symptoms is on the Recovery page (TrackRecovery.jsx).
      - Wound-care chat → SPRINT 2. The card keeps its place and layout.
    Styles: section "10. PATIENT PAGES" in styles.css.
    ===================================================================== */
@@ -19,13 +21,23 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Chevron } from "../components/Chevron.jsx";
-import { api } from "../auth.js";
+import { api } from "../api.js";
+import { showPopup } from "../components/PopupNotifications.jsx";
 import { RESULT_LEVELS } from "../patientData.js";
 
 const REPORTS_SHOWN = 3; // newest reports on the home page; "See all" shows the rest
 
 // "23 Oct 2026, 14:40" (from Flask) → "23 Oct 2026"
 const dayOnly = (text) => String(text || "").split(",")[0];
+
+const NOTE_MAX = 500; // longest recovery note, in characters
+
+// Today's date as "2026-11-29", in the patient's own time zone.
+const todayIso = () => new Date().toLocaleDateString("en-CA");
+
+// "2026-11-29" → "29 Nov 2026"
+const niceDate = (iso) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 
 
@@ -35,6 +47,13 @@ function PatientHomePage() {
 
   // null = still loading, "error" = couldn't load, otherwise the list from Flask.
   const [reports, setReports] = useState(null);
+
+  // Recovery notes: the newest saved note, and the "Add today's note" box.
+  const [latestNote, setLatestNote] = useState(null); // { date, notes } or null
+  const [photos, setPhotos] = useState({ first: null, latest: null }); // entries with a photo
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
 
   // Load this patient's reports from the database once.
   useEffect(() => {
@@ -46,10 +65,59 @@ function PatientHomePage() {
       .catch(() => {
         if (isCurrent) setReports("error");
       });
+    // The newest recovery entry that has a note (the list is newest first).
+    api("/api/recovery")
+      .then((entries) => {
+        const list = Array.isArray(entries) ? entries : [];
+        const withNote = list.find((entry) => entry.notes?.trim());
+        const withPhoto = list.filter((entry) => entry.imageName);
+        if (isCurrent) {
+          setLatestNote(withNote ?? null);
+          setPhotos({ first: withPhoto[withPhoto.length - 1] ?? null, latest: withPhoto[0] ?? null });
+        }
+      })
+      .catch(() => {}); // no note shown; the rest of the page still works
     return () => {
       isCurrent = false;
     };
   }, []);
+
+  // A recovery note belongs to a burn, so it is linked to the newest report.
+  const newestReport = Array.isArray(reports) && reports.length > 0 ? reports[0] : null;
+
+  const closeNote = () => {
+    setNoteOpen(false);
+    setNoteText("");
+  };
+
+  const saveNote = async (event) => {
+    event.preventDefault();
+    const text = noteText.trim();
+    if (!text) {
+      showPopup("Please write your note first.", "warning");
+      return;
+    }
+    if (!newestReport || savingNote) return;
+
+    const form = new FormData();
+    form.append("date", todayIso());
+    form.append("reportCode", newestReport.id);
+    form.append("notes", text);
+    form.append("hasFever", "No");
+    form.append("increasingRedness", "No");
+
+    setSavingNote(true);
+    try {
+      const saved = await api("/api/recovery", { method: "POST", form });
+      setLatestNote({ date: saved.date, notes: saved.notes });
+      closeNote();
+      showPopup("Today's note is saved.");
+    } catch (problem) {
+      showPopup(problem.message, "error");
+    } finally {
+      setSavingNote(false);
+    }
+  };
 
   return (
     <div className="patient-home">
@@ -123,7 +191,7 @@ function PatientHomePage() {
           <p className="patient-note">Each report can be downloaded as a PDF to show a doctor.</p>
         </section>
 
-        {/* ===== 3. Recovery tracking (notes come in Sprint 2) ===== */}
+        {/* ===== 3. Recovery tracking ===== */}
         <section className="patient-card" aria-labelledby="recovery-title">
           <div className="patient-card-head">
             <h2 id="recovery-title">Recovery tracking</h2>
@@ -137,20 +205,63 @@ function PatientHomePage() {
           </p>
 
           <div className="recovery-photos">
-            <RecoveryPhoto label="First photo" />
-            <RecoveryPhoto label="Latest photo" />
+            <RecoveryPhoto label="First photo" entry={photos.first} />
+            <RecoveryPhoto label="Latest photo" entry={photos.latest} />
             <button
               type="button"
-              className="button button-secondary is-upcoming-button"
-              disabled
-              title="Recovery notes are coming in Sprint 2"
+              className="button button-secondary"
+              onClick={() => (noteOpen ? closeNote() : setNoteOpen(true))}
+              disabled={!newestReport}
+              aria-expanded={noteOpen}
+              aria-controls="today-note"
             >
-              Add today&apos;s note · Sprint 2
+              Add today&apos;s note
             </button>
             <Link to="/patient/recovery" className="button button-secondary">
               Add a photo
             </Link>
           </div>
+
+          {/* "Add today's note": a short note, saved for today */}
+          {noteOpen && newestReport && (
+            <form id="today-note" className="recovery-note-form" onSubmit={saveNote} noValidate>
+              <label className="field-label" htmlFor="today-note-text">
+                Today&apos;s note
+              </label>
+              <textarea
+                id="today-note-text"
+                rows={3}
+                maxLength={NOTE_MAX}
+                placeholder="How does the burn look and feel today? For example: less red, dressing changed, skin peeling."
+                value={noteText}
+                onChange={(event) => setNoteText(event.target.value)}
+                autoFocus
+              />
+              <div className="recovery-note-actions">
+                <span className="recovery-note-count" aria-live="polite">
+                  {noteText.length}/{NOTE_MAX}
+                </span>
+                <button type="button" className="text-link" onClick={closeNote}>
+                  Cancel
+                </button>
+                <button type="submit" className="button button-primary" disabled={savingNote}>
+                  {savingNote ? "Saving…" : "Save note"}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* The newest note */}
+          {latestNote && !noteOpen && (
+            <div className="recovery-note">
+              <p className="recovery-note-label">Latest note · {niceDate(latestNote.date)}</p>
+              <p className="recovery-note-text">{latestNote.notes}</p>
+            </div>
+          )}
+
+          {Array.isArray(reports) && reports.length === 0 && (
+            <p className="patient-note">Recovery notes start after your first assessment.</p>
+          )}
 
           <p className="patient-note patient-warning">
             Not healed after 2 weeks, or redder, smelly or feverish? See a burn unit.
@@ -182,7 +293,9 @@ function PatientHomePage() {
 
 // One photo box. Shows the photo, or a placeholder with a caption
 // (e.g. the entry date), or "not added yet".
-function RecoveryPhoto({ label, src, caption }) {
+function RecoveryPhoto({ label, entry, caption }) {
+  // The photo comes from Flask (only the patient who owns it can open it).
+  const src = entry ? `/api/recovery/${encodeURIComponent(entry.id)}/photo` : "";
   return (
     <figure className={`recovery-photo${src ? " has-photo" : ""}`}>
       {src ? (
@@ -192,7 +305,7 @@ function RecoveryPhoto({ label, src, caption }) {
           <CameraIcon />
         </span>
       )}
-      <figcaption>{src ? label : caption || `${label} — not added yet`}</figcaption>
+      <figcaption>{src ? `${label} · ${niceDate(entry.date)}` : caption || `${label} — not added yet`}</figcaption>
     </figure>
   );
 }

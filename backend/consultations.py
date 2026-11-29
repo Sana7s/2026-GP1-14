@@ -10,7 +10,7 @@ API addresses (all start with /api/consultations):
   GET  /                    staff: my questions | specialist: open + mine
   GET  /<id>                one consultation with its messages
   POST /<id>/messages       add a message (asker or any specialist)
-  POST /<id>/close          close the consultation
+  POST /<id>/close          close the consultation (only the staff member who asked)
 
 Emails (mailer.py): a new question is emailed to the chosen specialist,
 or to all approved burn specialists; a specialist's reply is emailed to
@@ -168,6 +168,8 @@ def get_one(user, consultation_id):
         "id": row["consultation_id"],
         "question": row["question"],
         "status": row["status"],
+        # Only the staff member who asked can close it (not the specialist).
+        "isMine": row["requested_by"] == user["account_id"],
         "messages": [{"id": m["message_no"], "text": m["message_text"],
                       "from": m["full_name"], "sentAt": m["sent"]} for m in messages],
     })
@@ -232,8 +234,11 @@ def add_message(user, consultation_id):
 @role_required("staff")
 def close(user, consultation_id):
     row = query_one("SELECT * FROM consultations WHERE consultation_id = %s", (consultation_id,))
-    if not row or (user["account_id"] != row["requested_by"] and not is_specialist(user)):
+    if not row or not can_see(user, row):
         return error("Consultation not found.", 404)
+    # Only the staff member who asked the question closes it, once they have their answer.
+    if row["requested_by"] != user["account_id"]:
+        return error("Only the staff member who asked can close this consultation.", 403)
     execute("UPDATE consultations SET status = 'closed' WHERE consultation_id = %s", (consultation_id,))
     commit()
     return jsonify({"ok": True})

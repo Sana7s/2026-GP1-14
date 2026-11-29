@@ -205,7 +205,8 @@ function Conversation({ id, reportCode, onChanged, account }) {
             <Link to={`/staff/reports/${reportCode}`} className="patient-card-link">
               Open the report
             </Link>
-            {thread.status === "answered" && (
+            {/* Only the person who asked closes it, once a specialist has answered. */}
+            {thread.status === "answered" && thread.isMine && (
               <button type="button" className="button button-secondary" onClick={close}>
                 Close consultation
               </button>

@@ -56,6 +56,15 @@ export const CONDITIONS = ["Diabetes", "Heart or blood vessel disease", "Kidney 
 // Under 16 = a child (BBA referral guidance).
 export const isChild = (age) => age !== "" && age !== ADULT;
 
+// The AI burn depth estimate, in words (shown in the "Burn photo" part of a report).
+export const DEPTH_LABELS = {
+  superficial: "Superficial (1st degree)",
+  partial: "Partial thickness (2nd degree)",
+  full: "Full thickness (3rd degree)",
+};
+export const NO_AI_DEPTH = "Not available yet. The AI photo check is added in a later release.";
+export const aiDepthText = (depth) => DEPTH_LABELS[depth] ?? NO_AI_DEPTH;
+
 // How each result is shown at the top of a report.
 export const DECISIONS = {
   "burn-unit": {
@@ -72,6 +81,6 @@ export const DECISIONS = {
   },
   pending: {
     title: "Result pending",
-    text: "Your answers show no urgent warning sign. The final result needs the burn size and photo check. If the burn gets worse or you are worried, see a doctor.",
+    text: "Your answers show no urgent warning sign. The final result also needs the AI burn depth estimate from the photo, which is added in a later release. If the burn gets worse or you are worried, see a doctor.",
   },
 };

@@ -31,6 +31,7 @@ import {
   DECISIONS,
   EMERGENCY_QUESTIONS,
   RISKY_ANSWERS,
+  aiDepthText,
   isChild,
 } from "../assessmentOptions.js";
 
@@ -314,6 +315,12 @@ export function ReportPaper({ report, children }) {
         ) : (
           <p className="report-pending">No photo was saved with this report.</p>
         )}
+        <dl className="report-rows">
+          <div>
+            <dt>AI burn depth estimate</dt>
+            <dd>{aiDepthText(report.depth)}</dd>
+          </div>
+        </dl>
       </ReportSection>
 
       {children}
