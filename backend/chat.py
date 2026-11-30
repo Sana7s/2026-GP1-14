@@ -40,6 +40,9 @@ RATE_WINDOW = 600         # ... in this many seconds
 with open(os.path.join(os.path.dirname(__file__), "System_prompt.txt"), encoding="utf-8") as f:
     SYSTEM_PROMPT = f.read().strip()
 
+# NFR-01: shorter answers come back faster (the first test had 3/10 replies over 10 s).
+SYSTEM_PROMPT += "\n\nKeep every answer short: at most 120 words, in simple steps."
+
 # Remembers recent requests per visitor so nobody can use up the AI credit.
 _recent = defaultdict(deque)
 
@@ -103,7 +106,7 @@ def chat():
                 instructions=instructions,
                 input=history + [{"role": "user", "content": message}],
                 tools=tools,
-                max_output_tokens=1500,
+                max_output_tokens=800, #updated from 1500 to increase speed
             )
             reply = (response.output_text or "").strip()
             if reply:
