@@ -80,7 +80,7 @@ function App() {
     <Routes>
       {/* ===== Patient pages: show the top bar, then the page itself ===== */}
       <Route path="/patient" element={<PatientTopBar />}>
-        <Route index element={<><PatientHomePage /><ChatBot /></>} />
+        <Route index element={<><PatientHomePage /><ChatBot personal /></>} />
         <Route path="assessment" element={<PatientEntry />} />
         <Route path="reports" element={<PatientHistory />} />
         <Route path="reports/:reportId" element={<ReportPage />} />

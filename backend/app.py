@@ -33,12 +33,16 @@ import db
 import patient
 import staff
 from config import Config
+import os
 from flask_cors import CORS
 import chat
 
 def create_app():
     app = Flask(__name__)
-    CORS(app, resources={r"/*": {"origins": "*"}})
+    # Only our own frontend may call the API from a browser, so other websites
+    # cannot use it (for example, to spend the chatbot's OpenAI credit).
+    # Set FRONTEND_ORIGIN in .env to the deployed site's address.
+    CORS(app, resources={r"/*": {"origins": os.environ.get("FRONTEND_ORIGIN", "http://localhost:5173")}})
     app.config.from_object(Config)
 
     # Close the database connection after every request.
