@@ -48,3 +48,6 @@ class Config:
     # The login cookie cannot be read by JavaScript (safer).
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    # Send the login cookie over HTTPS only. Keep it "false" on your laptop
+    # (http://localhost), or login stops working; set it to "true" when deployed.
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"

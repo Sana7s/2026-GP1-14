@@ -8295,6 +8295,102 @@ button.account-menu-item {
   color: var(--rose);
 }
 
+/* ---------- "Start an assessment" link inside a chatbot reply ---------- */
+.cb-msg p {
+  margin: 0;
+}
+
+.cb-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--rose);
+  color: var(--white);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cb-link:hover {
+  opacity: 0.9;
+}
+
+/* ---------- "Use my latest assessment" switch (patients only) ---------- */
+.cb-personal {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.cb-personal label {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.cb-personal input:disabled + span {
+  cursor: default;
+}
+
+.cb-confirm {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.cb-confirm-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.cb-cancel {
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.cb-new-chat {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--rose);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cb-new-chat:hover {
+  border-color: var(--pink);
+}
+
+.cb-personal input {
+  margin-top: 3px;
+  accent-color: var(--rose);
+}
+
+.cb-personal small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
 /* ---------- Message box ---------- */
 .cb-form {
   display: grid;

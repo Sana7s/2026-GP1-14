@@ -19,6 +19,8 @@ import openai
 from dotenv import load_dotenv
 from flask import Blueprint, jsonify, request
 
+from chat_context import build_patient_context
+
 load_dotenv()
 
 bp = Blueprint("chat", __name__)
@@ -78,6 +80,15 @@ def chat():
     while history and history[0]["role"] != "user":
         history.pop(0)
 
+    # Personal answers: only when the patient switched on "Use my latest
+    # assessment". The context is built on the server from the session
+    # (chat_context.py); anything else the browser sends is ignored.
+    instructions = SYSTEM_PROMPT
+    if data.get("usePersonalContext") is True:
+        context = build_patient_context()
+        if context:
+            instructions = SYSTEM_PROMPT + "\n\n" + context
+
     client = openai.OpenAI(api_key=os.environ["OPENAI_API_KEY"], timeout=20.0)
 
     # If a guideline was uploaded (see upload_guideline.py), let the AI search it.
@@ -89,7 +100,7 @@ def chat():
         try:
             response = client.responses.create(
                 model=model,
-                instructions=SYSTEM_PROMPT,
+                instructions=instructions,
                 input=history + [{"role": "user", "content": message}],
                 tools=tools,
                 max_output_tokens=1500,
